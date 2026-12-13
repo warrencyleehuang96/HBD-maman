@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>来自家人的生日祝福</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: radial-gradient( ellipse at center, #fff9e8, #ffd7e7 55%, #e99ab9 );
+            color: #ad1457;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            gap: 15px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: clamp(20px, 4.5vmin, 38px);
+            margin: 0;
+            text-shadow: 0 2px 10px white;
+        }
+
+        h2 {
+            font-size: clamp(18px, 4vmin, 30px);
+            margin: 0;
+        }
+
+        p {
+            font-size: clamp(14px, 3vmin, 20px);
+            margin: 0;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient( 135deg, #ff6097, #b41459 );
+            color: white;
+            padding: 13px 28px;
+            font-size: clamp(14px, 3vmin, 20px);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px #ad145744;
+            transition: transform 0.3s;
+        }
+
+            button:hover {
+                transform: scale(1.05);
+            }
+
+        /* DECORATIONS FLOTTANTES */
+
+        .decoration {
+            position: fixed;
+            top: -60px;
+            pointer-events: none;
+            z-index: 1;
+            animation: falling linear infinite;
+        }
+
+        @keyframes falling {
+            from {
+                transform: translateY(-60px) rotate(0deg);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.7;
+            }
+
+            to {
+                transform: translateY(115vh) translateX(70px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ENVELOPPE */
+
+        .envelope {
+            position: relative;
+            width: min(78vw, 48vh, 380px);
+            aspect-ratio: 1.5;
+            margin-top: 35px;
+            cursor: pointer;
+            perspective: 1000px;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: #e56a98;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px #ad145744;
+        }
+
+        .letter {
+            position: absolute;
+            left: 8%;
+            bottom: 8%;
+            width: 84%;
+            height: 84%;
+            background: #fff9ee;
+            border: 2px solid #e5bc65;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 1.4s ease;
+            z-index: 2;
+        }
+
+            .letter span {
+                font-size: clamp(18px, 5vmin, 35px);
+            }
+
+            .letter p {
+                font-weight: bold;
+            }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient( 145deg, #ffb6cf, #e65c91 );
+            clip-path: polygon( 0 0, 50% 48%, 100% 0, 100% 100%, 0 100% );
+            border-radius: 12px;
+            z-index: 3;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient( 180deg, #ffc6d9, #ee83aa );
+            clip-path: polygon( 0 0, 100% 0, 50% 60% );
+            transform-origin: top;
+            transition: transform 1s ease;
+            z-index: 4;
+        }
+
+        .seal {
+            position: absolute;
+            top: 47%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient( 135deg, #ffe4a0, #c28b29 );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px #0003;
+            z-index: 5;
+            transition: opacity 0.5s;
+        }
+
+        .envelope.open {
+            animation: none;
+        }
+
+            .envelope.open .envelope-flap {
+                transform: rotateX(180deg);
+                z-index: 1;
+            }
+
+            .envelope.open .seal {
+                opacity: 0;
+            }
+
+            .envelope.open .letter {
+                transform: translateY(-65%);
+            }
+
+        .instruction {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* LECTEUR VIDEO */
+
+        .video-frame {
+            position: relative;
+            width: min(94vw, 900px);
+            height: 68vh;
+            height: 68dvh;
+            flex-shrink: 1;
+            min-height: 0;
+            padding: 5px;
+            border-radius: 22px;
+            background: linear-gradient( 135deg, #fff1ba, #d9aa46, #fff1ba );
+            box-shadow: 0 12px 40px #ad145744;
+            overflow: hidden;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 17px;
+            background: #170b13;
+        }
+
+        #videoScreen {
+            gap: 10px;
+        }
+
+        .progress-container {
+            width: min(85vw, 500px);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 20px;
+            background: #ffffff99;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        #progressBar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient( 90deg, #f64c8b, #e6b64d );
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        #counter {
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+            .video-controls button {
+                padding: 8px 18px;
+                font-size: 14px;
+            }
+
+        /* TRANSITION LUMINEUSE */
+
+        #transition {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            pointer-events: none;
+            background: radial-gradient( circle, white, #fff0bd, #ffc6dc );
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+            #transition.active {
+                opacity: 1;
+            }
+
+        /* ECRAN FINAL */
+
+        .final-heart {
+            font-size: clamp(70px, 22vmin, 170px);
+            animation: heartbeat 1.8s infinite;
+            filter: drop-shadow( 0 10px 15px #ad145744 );
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.12);
+            }
+        }
+
+        .final-message {
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .final-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -40px;
+            z-index: 20;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(115vh) translateX(var(--drift)) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* BOUTON MUSIQUE */
+
+        #musicButton {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 40;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            font-size: 17px;
+        }
+
+        @media (max-height: 500px) {
+
+            .screen {
+                padding: 8px;
+                gap: 6px;
+            }
+
+            .video-frame {
+                height: 62dvh;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+
+            .video-controls button {
+                padding: 5px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="decorations"></div>
+    <div id="transition"></div>
+
+    <button id="musicButton"
+            aria-label="音乐"
+            onclick="toggleMusic(event)">
+        🎵
+    </button>
+
+    <!-- ECRAN 1 : ENVELOPPE -->
+
+    <section id="introScreen" class="screen">
+
+        <h1>来自家人的生日祝福 ❤️</h1>
+
+        <p>妈妈，我们为你准备了一份特别的礼物。</p>
+
+        <div class="envelope"
+             id="envelope"
+             role="button"
+             tabindex="0"
+             aria-label="打开礼物"
+             onclick="openEnvelope()"
+             onkeydown="if(event.key==='Enter') openEnvelope()">
+
+            <div class="envelope-back"></div>
+
+            <div class="letter">
+                <span>💝</span>
+                <p>送给最爱的妈妈</p>
+                <span>生日快乐！</span>
+            </div>
+
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+            <div class="seal">♥</div>
+
+        </div>
+
+        <p class="instruction">
+            点击信封，开启惊喜 ✨
+        </p>
+
+    </section>
+
+    <!-- ECRAN 2 : VIDEOS -->
+
+    <section id="videoScreen"
+             class="screen hidden">
+
+        <h1>妈妈，这是我们的祝福 ❤️</h1>
+
+        <div class="video-frame">
+
+            <video id="familyVideo"
+                   playsinline
+                   preload="metadata">
+            </video>
+
+        </div>
+
+        <div class="progress-container">
+
+            <div id="counter">1 / 6</div>
+
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
+
+        </div>
+
+        <div class="video-controls">
+
+            <button onclick="previousVideo()">
+                ◀ 上一个
+            </button>
+
+            <button id="playButton"
+                    onclick="toggleVideo()">
+                ⏸ 暂停
+            </button>
+
+            <button onclick="nextVideo()">
+                下一个 ▶
+            </button>
+
+        </div>
+
+        <p id="videoError" class="hidden">
+            视频无法播放，请点击播放或观看下一个视频。
+        </p>
+
+    </section>
+
+    <!-- ECRAN 3 : CELEBRATION FINALE -->
+
+    <section id="finalScreen"
+             class="screen hidden">
+
+        <div class="final-heart">💖</div>
+
+        <h1>妈妈，生日快乐！</h1>
+
+        <h2>我们永远爱你！</h2>
+
+        <div class="final-message">
+
+            <p>
+                无论我们身在何处，
+                我们的心永远和你在一起。
+            </p>
+
+            <p>
+                愿你永远健康、幸福、快乐！
+            </p>
+
+        </div>
+
+        <div class="final-buttons">
+
+            <button onclick="replayVideos()">
+                🔄 重新观看
+            </button>
+
+            <button onclick="goNext()">
+                继续探索惊喜 ❤️
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- MUSIQUE COMMUNE -->
+
+    <script src="music.js"></script>
+
+    <script>const videos = [
+            "1.mp4",
+            "2.mp4",
+            "3.mp4",
+            "4.mp4",
+            "5.mp4",
+            "6.mp4"
+        ];
+
+        const video = document.getElementById(
+            "familyVideo"
+        );
+
+        const introScreen = document.getElementById(
+            "introScreen"
+        );
+
+        const videoScreen = document.getElementById(
+            "videoScreen"
+        );
+
+        const finalScreen = document.getElementById(
+            "finalScreen"
+        );
+
+        const transition = document.getElementById(
+            "transition"
+        );
+
+        const playButton = document.getElementById(
+            "playButton"
+        );
+
+        let currentIndex = 0;
+        let envelopeOpened = false;
+        let switching = false;
+        let musicEnabled = true;
+
+        function wait(ms) {
+            return new Promise(
+                resolve => setTimeout(resolve, ms)
+            );
+        }
+
+        /* DECORATIONS */
+
+        function createDecorations() {
+
+            const symbols = [
+                "🌸", "🌹", "💗", "✨", "💕"
+            ];
+
+            const container = document.getElementById(
+                "decorations"
+            );
+
+            for (let i = 0; i < 35; i++) {
+
+                const item = document.createElement(
+                    "span"
+                );
+
+                item.className = "decoration";
+
+                item.textContent = symbols[
+                    Math.floor(
+                        Math.random() * symbols.length
+                    )
+                ];
+
+                item.style.left =
+                    Math.random() * 100 + "vw";
+
+                item.style.fontSize =
+                    12 + Math.random() * 23 + "px";
+
+                item.style.animationDuration =
+                    7 + Math.random() * 10 + "s";
+
+                item.style.animationDelay =
+                    -Math.random() * 15 + "s";
+
+                container.appendChild(item);
+            }
+        }
+
+        /* MUSIQUE */
+
+        function changeMusicVolume(volume) {
+
+            if (typeof setMusicVolume === "function") {
+                setMusicVolume(
+                    musicEnabled ? volume : 0
+                );
+            }
+        }
+
+        function toggleMusic(event) {
+
+            event.stopPropagation();
+
+            musicEnabled = !musicEnabled;
+
+            document.getElementById(
+                "musicButton"
+            ).textContent = musicEnabled ? "🎵" : "🔇";
+
+            if (!musicEnabled) {
+
+                changeMusicVolume(0);
+
+            } else {
+
+                changeMusicVolume(
+                    videoScreen.classList.contains("hidden")
+                        ? 0.35
+                        : 0.08
+                );
+
+                if (typeof startBirthdayMusic === "function") {
+                    startBirthdayMusic();
+                }
+            }
+        }
+
+        /* OUVERTURE DE L'ENVELOPPE */
+
+        async function openEnvelope() {
+
+            if (envelopeOpened) return;
+
+            envelopeOpened = true;
+
+            if (typeof startBirthdayMusic === "function") {
+                startBirthdayMusic();
+            }
+
+            document.getElementById(
+                "envelope"
+            ).classList.add("open");
+
+            await wait(1800);
+
+            transition.classList.add("active");
+
+            await wait(500);
+
+            introScreen.classList.add("hidden");
+            videoScreen.classList.remove("hidden");
+
+            loadVideo(0);
+
+            transition.classList.remove("active");
+        }
+
+        /* CHARGEMENT DES VIDEOS */
+
+        function loadVideo(index) {
+
+            currentIndex = index;
+
+            document.getElementById(
+                "videoError"
+            ).classList.add("hidden");
+
+            video.src = videos[index];
+
+            video.volume = 1;
+            video.muted = false;
+
+            document.getElementById(
+                "counter"
+            ).textContent =
+                (index + 1) + " / " + videos.length;
+
+            changeMusicVolume(0.08);
+
+            updateProgress();
+
+            video.play().catch(() => {
+
+                playButton.textContent = "▶ 播放";
+
+            });
+        }
+
+        /* PROGRESSION */
+
+        function updateProgress() {
+
+            let fraction = 0;
+
+            if (
+                Number.isFinite(video.duration) &&
+                video.duration > 0
+            ) {
+                fraction =
+                    video.currentTime / video.duration;
+            }
+
+            const progress =
+                (currentIndex + fraction)
+                / videos.length * 100;
+
+            document.getElementById(
+                "progressBar"
+            ).style.width = progress + "%";
+        }
+
+        video.addEventListener(
+            "timeupdate",
+            updateProgress
+        );
+
+        video.addEventListener("play", () => {
+
+            playButton.textContent = "⏸ 暂停";
+
+            changeMusicVolume(0.08);
+        });
+
+        video.addEventListener("pause", () => {
+
+            playButton.textContent = "▶ 播放";
+        });
+
+        video.addEventListener("error", () => {
+
+            document.getElementById(
+                "videoError"
+            ).classList.remove("hidden");
+
+            playButton.textContent = "▶ 播放";
+        });
+
+        video.addEventListener("ended", () => {
+
+            nextVideo();
+        });
+
+        /* CHANGEMENT DE VIDEO */
+
+        async function switchVideo(index) {
+
+            if (switching) return;
+
+            switching = true;
+
+            video.pause();
+
+            changeMusicVolume(0.25);
+
+            transition.classList.add("active");
+
+            await wait(500);
+
+            if (index >= videos.length) {
+
+                showFinalScreen();
+
+            } else {
+
+                loadVideo(Math.max(0, index));
+            }
+
+            transition.classList.remove("active");
+
+            switching = false;
+        }
+
+        function nextVideo() {
+
+            switchVideo(currentIndex + 1);
+        }
+
+        function previousVideo() {
+
+            switchVideo(
+                Math.max(0, currentIndex - 1)
+            );
+        }
+
+        function toggleVideo() {
+
+            if (switching) return;
+
+            if (video.paused) {
+
+                video.play().catch(() => {});
+
+            } else {
+
+                video.pause();
+            }
+        }
+
+        /* CONFETTIS */
+
+        function createConfetti() {
+
+            const symbols = [
+                "❤️", "💖", "✨",
+                "🌸", "🎉", "⭐", "💕"
+            ];
+
+            for (let i = 0; i < 100; i++) {
+
+                const item = document.createElement(
+                    "span"
+                );
+
+                item.className = "confetti";
+
+                item.textContent = symbols[
+                    Math.floor(
+                        Math.random() * symbols.length
+                    )
+                ];
+
+                item.style.left =
+                    Math.random() * 100 + "vw";
+
+                item.style.fontSize =
+                    12 + Math.random() * 28 + "px";
+
+                item.style.animationDuration =
+                    3 + Math.random() * 5 + "s";
+
+                item.style.animationDelay =
+                    Math.random() * 2 + "s";
+
+                item.style.setProperty(
+                    "--drift",
+                    (Math.random() * 200 - 100) + "px"
+                );
+
+                document.body.appendChild(item);
+
+                setTimeout(
+                    () => item.remove(),
+                    10500
+                );
+            }
+        }
+
+        /* ECRAN FINAL */
+
+        function showFinalScreen() {
+
+            video.pause();
+
+            videoScreen.classList.add("hidden");
+
+            finalScreen.classList.remove("hidden");
+
+            changeMusicVolume(0.35);
+
+            createConfetti();
+        }
+
+        function replayVideos() {
+
+            finalScreen.classList.add("hidden");
+
+            videoScreen.classList.remove("hidden");
+
+            loadVideo(0);
+        }
+
+        /* PASSAGE A LA PAGE 4 */
+
+        async function goNext() {
+
+            transition.classList.add("active");
+
+            await wait(500);
+
+            if (typeof saveMusicTime === "function") {
+                saveMusicTime();
+            }
+
+            window.location.href = "page4.html";
+        }
+
+        createDecorations();</script>
+
+</body>
+</html>

@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>献给我最爱的妈妈</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: radial-gradient( ellipse at center, #fff8ed, #ffd5e5 50%, #ee98ba 100% );
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            color: #ad1457;
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 94%;
+            max-width: 850px;
+            min-height: 100vh;
+            margin: auto;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(25px, 5vw, 43px);
+            margin: 15px 0 25px;
+            text-shadow: 0 2px 10px white;
+            opacity: 0;
+            animation: titleAppear 1.5s forwards;
+        }
+
+        @keyframes titleAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* GRAND COEUR */
+
+        .heart-stage {
+            position: relative;
+            width: min(100%, 650px);
+            aspect-ratio: 1 / 1;
+        }
+
+        #heart {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(0.2);
+        }
+
+            #heart.visible {
+                animation: heartAppear 1.3s forwards;
+            }
+
+        @keyframes heartAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.2);
+            }
+
+            70% {
+                opacity: 1;
+                transform: scale(1.06);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #heart.beating {
+            opacity: 1;
+            animation: heartbeat 2.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.035);
+            }
+        }
+
+        #heart svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .heart-left,
+        .heart-right {
+            transform-box: view-box;
+            transform-origin: center;
+            transition: transform 1.8s ease-in-out, opacity 1.8s;
+        }
+
+        /* MESSAGE DANS LE COEUR */
+
+        .message {
+            position: absolute;
+            top: 20%;
+            left: 9%;
+            width: 82%;
+            color: white;
+            text-align: center;
+            font-size: clamp(13px, 3.5vw, 25px);
+            line-height: 1.65;
+            text-shadow: 0 2px 5px #78002b55;
+            transition: opacity 0.7s;
+        }
+
+            .message p {
+                margin: 0 0 0.4em;
+            }
+
+            .message .greeting {
+                font-size: 1.3em;
+                font-weight: bold;
+                margin-bottom: 0.65em;
+            }
+
+            .message .love {
+                font-size: 1.2em;
+                font-weight: bold;
+                margin-top: 0.5em;
+            }
+
+        /* PETITS COEURS QUI SE RASSEMBLENT */
+
+        .small-heart {
+            position: fixed;
+            z-index: 5;
+            pointer-events: none;
+            animation: gather 2.3s ease-in-out forwards;
+        }
+
+        @keyframes gather {
+            0% {
+                transform: translate(0, 0) scale(0.6);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--moveX), var(--moveY)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+        /* PETALES DE ROSES */
+
+        .petal {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 1;
+            width: 17px;
+            height: 25px;
+            background: linear-gradient( 135deg, #ffb8d1, #e94c87 );
+            border-radius: 75% 15% 70% 30%;
+            box-shadow: 0 2px 8px #ad14571a;
+            animation: falling linear infinite;
+        }
+
+        @keyframes falling {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: translateY(115vh) translateX(var(--drift)) rotate(540deg);
+                opacity: 0;
+            }
+        }
+
+        /* DECORATIONS FLORALES */
+
+        .flowers {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            font-size: clamp(45px, 10vw, 110px);
+            opacity: 0.7;
+        }
+
+        .top-left {
+            top: -15px;
+            left: -10px;
+            transform: rotate(-20deg);
+        }
+
+        .bottom-right {
+            bottom: -10px;
+            right: -10px;
+        }
+
+        .bottom-left {
+            bottom: 0;
+            left: 0;
+            font-size: clamp(35px, 7vw, 80px);
+        }
+
+        /* BOUTON SUIVANT */
+
+        #nextButton {
+            width: 85%;
+            max-width: 420px;
+            padding: 18px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient( 135deg, #ff4081, #ad1457 );
+            color: white;
+            font-family: inherit;
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 25px #ad145744;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: opacity 1s, transform 1s, visibility 1s;
+        }
+
+            #nextButton.visible {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+            #nextButton:hover {
+                transform: scale(1.04);
+            }
+
+        /* OUVERTURE DU COEUR */
+
+        #heart.opening {
+            opacity: 1;
+            animation: none;
+            transform: scale(1);
+        }
+
+            #heart.opening .heart-left {
+                transform: translateX(-90%) rotate(-12deg);
+                opacity: 0;
+            }
+
+            #heart.opening .heart-right {
+                transform: translateX(90%) rotate(12deg);
+                opacity: 0;
+            }
+
+            #heart.opening .message {
+                opacity: 0;
+            }
+
+        #light {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient( circle, white, #fff2bd, #ffc9df );
+            transition: opacity 1.2s;
+        }
+
+            #light.visible {
+                opacity: 1;
+            }
+
+        .spark {
+            position: fixed;
+            z-index: 10;
+            pointer-events: none;
+            animation: sparkle 1.8s ease-out forwards;
+        }
+
+        @keyframes sparkle {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+
+            to {
+                transform: translate(var(--x), var(--y)) rotate(360deg) scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 0 35px;
+            }
+
+            h1 {
+                margin-bottom: 15px;
+            }
+
+            .message {
+                line-height: 1.55;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .petal, #heart.beating {
+                animation: none;
+            }
+
+            .petal {
+                display: none;
+            }
+        }
+        /* AJUSTEMENT AUTOMATIQUE A LA TAILLE DE L'ECRAN */
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            padding: 12px 0;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: clamp(18px, 4.5vmin, 32px);
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .heart-stage {
+            width: min(90vw, 65vh, 500px);
+            width: min(90vw, 65dvh, 500px);
+            aspect-ratio: 1 / 1;
+            flex-shrink: 1;
+            min-height: 0;
+            container-type: inline-size;
+        }
+
+        .message {
+            top: 23%;
+            left: 9%;
+            width: 82%;
+            font-size: clamp(10px, 4.1cqw, 22px);
+            line-height: 1.5;
+        }
+
+            .message p {
+                margin: 0 0 0.3em;
+            }
+
+            .message .greeting {
+                margin-bottom: 0.4em;
+            }
+
+        #nextButton {
+            width: 85%;
+            max-width: 350px;
+            padding: 12px 15px;
+            font-size: clamp(14px, 4vmin, 20px);
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        @media (max-height: 500px) {
+            .container {
+                gap: 5px;
+                padding: 5px 0;
+            }
+
+            .heart-stage {
+                width: min(85vw, 60dvh, 400px);
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+
+            #nextButton {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- DECORATIONS -->
+
+    <div class="flowers top-left">🌸🌹</div>
+    <div class="flowers bottom-right">🌹🌸</div>
+    <div class="flowers bottom-left">🌸</div>
+
+    <div id="petals"></div>
+    <div id="light"></div>
+
+    <main class="container">
+
+        <h1>献给我最爱的妈妈 🌹</h1>
+
+        <div class="heart-stage" id="heartStage">
+
+            <div id="heart">
+
+                <!-- COEUR VECTORIEL -->
+
+                <svg viewBox="0 0 600 600"
+                     xmlns="http://www.w3.org/2000/svg"
+                     aria-hidden="true">
+
+                    <defs>
+
+                        <linearGradient id="heartGradient"
+                                        x1="0" y1="0"
+                                        x2="0" y2="1">
+
+                            <stop offset="0%"
+                                  stop-color="#ff79aa" />
+
+                            <stop offset="45%"
+                                  stop-color="#e83d7c" />
+
+                            <stop offset="100%"
+                                  stop-color="#ad1457" />
+
+                        </linearGradient>
+
+                        <filter id="glow"
+                                x="-30%" y="-30%"
+                                width="160%" height="160%">
+
+                            <feDropShadow dx="0"
+                                          dy="6"
+                                          stdDeviation="12"
+                                          flood-color="#e83d7c"
+                                          flood-opacity="0.45" />
+
+                        </filter>
+
+                        <clipPath id="leftClip">
+
+                            <rect x="0" y="0"
+                                  width="300" height="600" />
+
+                        </clipPath>
+
+                        <clipPath id="rightClip">
+
+                            <rect x="300" y="0"
+                                  width="300" height="600" />
+
+                        </clipPath>
+
+                        <path id="heartShape"
+                              d="M300 570
+                                 C250 525 20 355 20 185
+                                 C20 30 205 -15 300 115
+                                 C395 -15 580 30 580 185
+                                 C580 355 350 525 300 570Z" />
+
+                    </defs>
+
+                    <g filter="url(#glow)">
+
+                        <g class="heart-left">
+
+                            <use href="#heartShape"
+                                 clip-path="url(#leftClip)"
+                                 fill="url(#heartGradient)" />
+
+                        </g>
+
+                        <g class="heart-right">
+
+                            <use href="#heartShape"
+                                 clip-path="url(#rightClip)"
+                                 fill="url(#heartGradient)" />
+
+                        </g>
+
+                    </g>
+
+                </svg>
+
+                <!-- MESSAGE -->
+
+                <div class="message" aria-live="polite">
+
+                    <p class="greeting" id="line1"></p>
+                    <p id="line2"></p>
+                    <p id="line3"></p>
+                    <p id="line4"></p>
+                    <p id="line5"></p>
+                    <p class="love" id="line6"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <button id="nextButton"
+                onclick="openHeart()">
+
+            继续探索惊喜 ❤️
+
+        </button>
+
+    </main>
+
+    <script>
+const heart = document.getElementById("heart");
+
+                const heartStage =
+                    document.getElementById("heartStage");
+
+                const nextButton =
+                    document.getElementById("nextButton");
+
+                const reducedMotion = window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches;
+
+                let opening = false;
+
+                function wait(ms) {
+                    return new Promise(
+                        resolve => setTimeout(resolve, ms)
+                    );
+                }
+
+                /* MESSAGE EN CHINOIS */
+
+                const messages = [
+                    ["line1", "亲爱的妈妈"],
+                    ["line2", "谢谢你给了我生命，"],
+                    ["line3", "谢谢你一直以来的爱与付出。"],
+                    ["line4", "无论我长到多大，"],
+                    ["line5", "我永远都是你的孩子。"],
+                    ["line6", "妈妈，我爱你！❤️"]
+                ];
+
+                /* CREATION DES PETALES */
+
+                function createPetals() {
+
+                    if (reducedMotion) return;
+
+                    const container =
+                        document.getElementById("petals");
+
+                    for (let i = 0; i < 35; i++) {
+
+                        const petal =
+                            document.createElement("span");
+
+                        petal.className = "petal";
+
+                        petal.style.left =
+                            Math.random() * 100 + "vw";
+
+                        petal.style.animationDuration =
+                            7 + Math.random() * 9 + "s";
+
+                        petal.style.animationDelay =
+                            -Math.random() * 15 + "s";
+
+                        petal.style.setProperty(
+                            "--drift",
+                            (Math.random() * 200 - 100) + "px"
+                        );
+
+                        const size = 10 + Math.random() * 15;
+
+                        petal.style.width = size + "px";
+
+                        petal.style.height =
+                            size * 1.4 + "px";
+
+                        container.appendChild(petal);
+
+                    }
+
+                }
+
+                /* RASSEMBLEMENT DES PETITS COEURS */
+
+                function gatherHearts() {
+
+                    const rect =
+                        heartStage.getBoundingClientRect();
+
+                    const centerX =
+                        rect.left + rect.width / 2;
+
+                    const centerY =
+                        rect.top + rect.height / 2;
+
+                    const symbols = [
+                        "❤️", "💗", "💕", "💖", "💓"
+                    ];
+
+                    for (let i = 0; i < 65; i++) {
+
+                        const item =
+                            document.createElement("span");
+
+                        item.className = "small-heart";
+
+                        item.textContent =
+                            symbols[Math.floor(
+                                Math.random() * symbols.length
+                            )];
+
+                        const x =
+                            Math.random() * window.innerWidth;
+
+                        const y =
+                            Math.random() * window.innerHeight;
+
+                        item.style.left = x + "px";
+                        item.style.top = y + "px";
+
+                        item.style.fontSize =
+                            15 + Math.random() * 28 + "px";
+
+                        item.style.animationDelay =
+                            Math.random() * 0.5 + "s";
+
+                        item.style.setProperty(
+                            "--moveX",
+                            centerX - x + "px"
+                        );
+
+                        item.style.setProperty(
+                            "--moveY",
+                            centerY - y + "px"
+                        );
+
+                        document.body.appendChild(item);
+
+                        setTimeout(
+                            () => item.remove(),
+                            3000
+                        );
+
+                    }
+
+                }
+
+                /* ECRITURE PROGRESSIVE */
+
+                async function typeMessage(id, message) {
+
+                    const element =
+                        document.getElementById(id);
+
+                    if (reducedMotion) {
+
+                        element.textContent = message;
+                        return;
+
+                    }
+
+                    for (const character of message) {
+
+                        element.textContent += character;
+
+                        await wait(95);
+
+                    }
+
+                    await wait(350);
+
+                }
+
+                /* PARTICULES LUMINEUSES */
+
+                function createSparkles() {
+
+                    if (reducedMotion) return;
+
+                    const rect =
+                        heartStage.getBoundingClientRect();
+
+                    const symbols = [
+                        "❤️", "✨", "🌹", "💖", "🌸", "⭐"
+                    ];
+
+                    for (let i = 0; i < 65; i++) {
+
+                        const spark =
+                            document.createElement("span");
+
+                        spark.className = "spark";
+
+                        spark.textContent =
+                            symbols[Math.floor(
+                                Math.random() * symbols.length
+                            )];
+
+                        spark.style.left =
+                            rect.left + rect.width / 2 + "px";
+
+                        spark.style.top =
+                            rect.top + rect.height / 2 + "px";
+
+                        spark.style.fontSize =
+                            15 + Math.random() * 30 + "px";
+
+                        const angle =
+                            Math.random() * Math.PI * 2;
+
+                        const distance =
+                            150 + Math.random() *
+                            window.innerWidth;
+
+                        spark.style.setProperty(
+                            "--x",
+                            Math.cos(angle) * distance + "px"
+                        );
+
+                        spark.style.setProperty(
+                            "--y",
+                            Math.sin(angle) * distance + "px"
+                        );
+
+                        document.body.appendChild(spark);
+
+                        setTimeout(
+                            () => spark.remove(),
+                            1900
+                        );
+
+                    }
+
+                }
+
+                /* ANIMATION PRINCIPALE */
+
+                async function startAnimation() {
+
+                    createPetals();
+
+                    if (!reducedMotion) {
+
+                        await wait(500);
+
+                        gatherHearts();
+
+                        await wait(2200);
+
+                        heart.classList.add("visible");
+
+                        await wait(1300);
+
+                        heart.classList.remove("visible");
+
+                        heart.classList.add("beating");
+
+                    } else {
+
+                        heart.style.opacity = "1";
+
+                        heart.style.transform = "scale(1)";
+
+                    }
+
+                    for (const [id, message] of messages) {
+
+                        await typeMessage(id, message);
+
+                    }
+
+                    await wait(reducedMotion ? 0 : 500);
+
+                    nextButton.classList.add("visible");
+
+                }
+
+                /* OUVERTURE ET PASSAGE A LA PAGE 3 */
+
+                async function openHeart() {
+
+                    if (opening) return;
+
+                    opening = true;
+
+                    nextButton.disabled = true;
+
+                    if (reducedMotion) {
+
+                        window.location.href = "page3.html";
+                        return;
+
+                    }
+
+                    nextButton.classList.remove("visible");
+
+                    heart.classList.remove("beating");
+
+                    heart.classList.add("opening");
+
+                    createSparkles();
+
+                    await wait(1000);
+
+                    document.getElementById("light")
+                        .classList.add("visible");
+
+                    await wait(1200);
+
+                    window.location.href = "page3.html";
+
+                }
+
+                startAnimation();</script>
+    <script src="music.js"></script>
+
+</body>
+</html>
